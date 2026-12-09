@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Credenciamento do Evento</title>
+  <style>
+    body { font-family: Arial, sans-serif; background-color: #f4f6f8; padding: 20px; display: flex; justify-content: center; margin: 0; }
+    .container { background: white; padding: 25px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); max-width: 440px; width: 100%; margin-top: 10px; }
+    h2 { color: #202124; margin-top: 0; }
+    p { color: #5f6368; font-size: 14px; }
+    label { display: block; margin-top: 15px; font-weight: bold; font-size: 14px; color: #3c4043; }
+    input[type="text"], select { width: 100%; padding: 10px; margin-top: 5px; border: 1px solid #dadce0; border-radius: 4px; box-sizing: border-box; font-size: 15px; background-color: white; }
+    button { width: 100%; padding: 12px; margin-top: 20px; background-color: #1a73e8; color: white; border: none; border-radius: 4px; font-size: 16px; font-weight: bold; cursor: pointer; }
+    button:disabled { background-color: #9aa0a6; cursor: not-allowed; }
+    #status { margin-top: 15px; font-size: 14px; text-align: center; font-weight: bold; color: #5f6368; }
+
+    /* Estilos da Caixa de Alerta Sobreposta (Modal) */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0; width: 100%; height: 100%;
+      background-color: rgba(0, 0, 0, 0.6);
+      z-index: 9999;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      box-sizing: border-box;
+    }
+    .modal-box {
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+      max-width: 360px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+      animation: aparecer 0.2s ease-out;
+    }
+    @keyframes aparecer {
+      from { transform: scale(0.9); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+    .modal-icone { font-size: 46px; margin-bottom: 10px; }
+    .modal-titulo { font-size: 20px; font-weight: bold; margin: 0 0 10px 0; }
+    .modal-mensagem { font-size: 15px; color: #3c4043; margin-bottom: 20px; line-height: 1.4; }
+    .modal-btn { margin-top: 0; padding: 12px; border-radius: 6px; font-size: 16px; }
+    .sucesso-cor { color: #188038; }
+    .sucesso-btn { background-color: #188038; }
+    .erro-cor { color: #d93025; }
+    .erro-btn { background-color: #d93025; }
+  </style>
+</head>
+<body>
+
+<div class="container">
+  <h2>Entrada no Evento</h2>
+  <p>Preencha todos os campos obrigatórios (*). É necessário permitir o acesso à localização do aparelho para validar sua entrada.</p>
+  
+  <form id="formEvento" onsubmit="enviarFormulario(event)">
+    <label for="nome">Nome Completo *</label>
+    <input type="text" id="nome" required placeholder="Digite seu nome completo">
+
+    <label for="documento">CPF (apenas números) *</label>
+    <input type="text" id="documento" inputmode="numeric" pattern="[0-9]*" maxlength="11" required placeholder="Digite os 11 números do CPF" oninput="this.value = this.value.replace(/\D/g, '')">
+
+    <label for="cargo">Cargo *</label>
+    <select id="cargo" required>
+      <option value="" disabled selected>Selecione seu cargo...</option>
+      <option value="Agente da Educação Infantil">Agente da Educação Infantil</option>
+      <option value="Agente de Serviços Escolares">Agente de Serviços Escolares</option>
+      <option value="Analista de Gestão Educacional">Analista de Gestão Educacional</option>
+      <option value="Assistente de Gestão Educacional">Assistente de Gestão Educacional</option>
+      <option value="Assistente Escolar">Assistente Escolar</option>
+      <option value="Auxiliar de Biblioteca Escolar">Auxiliar de Biblioteca Escolar</option>
+      <option value="Auxiliar de Secretaria Escolar">Auxiliar de Secretaria Escolar</option>
+      <option value="Auxiliar de Serviços Escolares">Auxiliar de Serviços Escolares</option>
+      <option value="Bibliotecônomo">Bibliotecônomo</option>
+      <option value="Pedagogo - PED 1">Pedagogo - PED 1</option>
+      <option value="Pedagogo - PED 2">Pedagogo - PED 2</option>
+      <option value="Professor PEB 1">Professor PEB 1</option>
+      <option value="Professor PEB 2 - Arte">Professor PEB 2 - Arte</option>
+      <option value="Professor PEB 2 - Ciências">Professor PEB 2 - Ciências</option>
+      <option value="Professor PEB 2 - Educação Física">Professor PEB 2 - Educação Física</option>
+      <option value="Professor PEB 2 - Ensino Religioso">Professor PEB 2 - Ensino Religioso</option>
+      <option value="Professor PEB 2 - Geografia">Professor PEB 2 - Geografia</option>
+      <option value="Professor PEB 2 - História">Professor PEB 2 - História</option>
+      <option value="Professor PEB 2 - Língua Inglesa">Professor PEB 2 - Língua Inglesa</option>
+      <option value="Professor PEB 2 - Língua Portuguesa">Professor PEB 2 - Língua Portuguesa</option>
+      <option value="Professor PEB 2 - Matemática">Professor PEB 2 - Matemática</option>
+      <option value="Professor PEB 3 - Arte">Professor PEB 3 - Arte</option>
+      <option value="Professor PEB 3 - Ciências">Professor PEB 3 - Ciências</option>
+      <option value="Professor PEB 3 - Educação Física">Professor PEB 3 - Educação Física</option>
+      <option value="Professor PEB 3 - Geografia">Professor PEB 3 - Geografia</option>
+      <option value="Professor PEB 3 - História">Professor PEB 3 - História</option>
+      <option value="Professor PEB 3 - Língua Inglesa">Professor PEB 3 - Língua Inglesa</option>
+      <option value="Professor PEB 3 - Língua Portuguesa">Professor PEB 3 - Língua Portuguesa</option>
+      <option value="Professor PEB 3 - Matemática">Professor PEB 3 - Matemática</option>
+      <option value="Professor PEI">Professor PEI</option>
+      <option value="Secretário Escolar">Secretário Escolar</option>
+    </select>
+
+    <label for="unidade">Unidade *</label>
+    <select id="unidade" required>
+      <option value="" disabled selected>Selecione sua unidade...</option>
+      <option value="ANEXO ANTÔNIO OLINTO FERREIRA PIRES - EM HILDA NUNES DOS SANTOS">ANEXO ANTÔNIO OLINTO FERREIRA PIRES - EM HILDA NUNES DOS SANTOS</option>
+      <option value="ANEXO ESTUDANTE NATHÁLIA TEIXEIRA">ANEXO ESTUDANTE NATHÁLIA TEIXEIRA</option>
+      <option value="ANEXO JOSÉ MARIA DOS MARES GUIA">ANEXO JOSÉ MARIA DOS MARES GUIA</option>
+      <option value="ANEXO MARIA DO CARMO ORECHIO">ANEXO MARIA DO CARMO ORECHIO</option>
+      <option value="ANEXO MARIÂNGELA BONFIM FREDERICO">ANEXO MARIÂNGELA BONFIM FREDERICO</option>
+      <option value="ANEXO MONTEIRO LOBATO - EM DONA CORDELINA SILVEIRA DE MATTOS">ANEXO MONTEIRO LOBATO - EM DONA CORDELINA SILVEIRA DE MATTOS</option>
+      <option value="ANEXO PÉS NO CHÃO - EM DONA CORDELINA SILVEIRA DE MATTOS">ANEXO PÉS NO CHÃO - EM DONA CORDELINA SILVEIRA DE MATTOS</option>
+      <option value="CEI RESSACA">CEI RESSACA</option>
+      <option value="CEMEI ARVOREDO">CEMEI ARVOREDO</option>
+      <option value="CEMEI BEIJA-FLOR">CEMEI BEIJA-FLOR</option>
+      <option value="CEMEI BELÉM PROFESSORA MARINALVA ROCHA TRINDADE">CEMEI BELÉM PROFESSORA MARINALVA ROCHA TRINDADE</option>
+      <option value="CEMEI BERNARDO MONTEIRO">CEMEI BERNARDO MONTEIRO</option>
+      <option value="CEMEI BOM JESUS PROFESSORA ROSA MARIA JUNQUEIRA CAMPOS TEOBALDO">CEMEI BOM JESUS PROFESSORA ROSA MARIA JUNQUEIRA CAMPOS TEOBALDO</option>
+      <option value="CEMEI CAMPO ALTO MARIA GERALDA MARTUCHELI">CEMEI CAMPO ALTO MARIA GERALDA MARTUCHELI</option>
+      <option value="CEMEI CÂNDIDA FERREIRA">CEMEI CÂNDIDA FERREIRA</option>
+      <option value="CEMEI CARMEM DO ROSÁRIO ROCHA">CEMEI CARMEM DO ROSÁRIO ROCHA</option>
+      <option value="CEMEI CONFISCO">CEMEI CONFISCO</option>
+      <option value="CEMEI CONJUNTO ÁGUA BRANCA">CEMEI CONJUNTO ÁGUA BRANCA</option>
+      <option value="CEMEI CONQUISTA VEREDAS">CEMEI CONQUISTA VEREDAS</option>
+      <option value="CEMEI CORA CORALINA">CEMEI CORA CORALINA</option>
+      <option value="CEMEI DARCY MARIA DE OLIVEIRA MELO">CEMEI DARCY MARIA DE OLIVEIRA MELO</option>
+      <option value="CEMEI DARCY RIBEIRO">CEMEI DARCY RIBEIRO</option>
+      <option value="CEMEI DECIO CAMARGOS DE AGUIAR">CEMEI DECIO CAMARGOS DE AGUIAR</option>
+      <option value="CEMEI DONA ALICE FERREIRA FRANCA">CEMEI DONA ALICE FERREIRA FRANCA</option>
+      <option value="CEMEI ESTRELA DALVA">CEMEI ESTRELA DALVA</option>
+      <option value="CEMEI EUSTÁQUIO JUNIO MATOSINHOS">CEMEI EUSTÁQUIO JUNIO MATOSINHOS</option>
+      <option value="CEMEI FRANCISCO LEITE MURTA (COLONIAL)">CEMEI FRANCISCO LEITE MURTA (COLONIAL)</option>
+      <option value="CEMEI ICAIVERA">CEMEI ICAIVERA</option>
+      <option value="CEMEI INDUSTRIAL SÃO LUIZ">CEMEI INDUSTRIAL SÃO LUIZ</option>
+      <option value="CEMEI INDUSTRIAL VEREADOR JÉSU MÍLTON DOS SANTOS">CEMEI INDUSTRIAL VEREADOR JÉSU MÍLTON DOS SANTOS</option>
+      <option value="CEMEI INOVA PARQUE">CEMEI INOVA PARQUE</option>
+      <option value="CEMEI IPÊ AMARELO DONA GEERTRUDE KEET">CEMEI IPÊ AMARELO DONA GEERTRUDE KEET</option>
+      <option value="CEMEI JARDIM ELDORADO">CEMEI JARDIM ELDORADO</option>
+      <option value="CEMEI JARDIM LAGUNA JULIO BORGES DE SOUZA">CEMEI JARDIM LAGUNA JULIO BORGES DE SOUZA</option>
+      <option value="CEMEI MARIA DO PERPÉTUO SOCORRO MADUREIRA NASCIMENTO (TROPICAL)">CEMEI MARIA DO PERPÉTUO SOCORRO MADUREIRA NASCIMENTO (TROPICAL)</option>
+      <option value="CEMEI MIRA PEREIRA">CEMEI MIRA PEREIRA</option>
+      <option value="CEMEI MUNDO MAIOR">CEMEI MUNDO MAIOR</option>
+      <option value="CEMEI NOVA CONTAGEM">CEMEI NOVA CONTAGEM</option>
+      <option value="CEMEI OITIS RAIMUNDO SOARES DA SILVA">CEMEI OITIS RAIMUNDO SOARES DA SILVA</option>
+      <option value="CEMEI PARQUE RIACHO DAS PEDRAS">CEMEI PARQUE RIACHO DAS PEDRAS</option>
+      <option value="CEMEI PARQUE SÃO JOÃO">CEMEI PARQUE SÃO JOÃO</option>
+      <option value="CEMEI PEROBAS">CEMEI PEROBAS</option>
+      <option value="CEMEI PROFESSOR ORLANDO DINIZ (LÚCIO DE ABREU)">CEMEI PROFESSOR ORLANDO DINIZ (LÚCIO DE ABREU)</option>
+      <option value="CEMEI PROFESSORA JUVERCI DE FREITAS FERREIRA">CEMEI PROFESSORA JUVERCI DE FREITAS FERREIRA</option>
+      <option value="CEMEI REGINO INOCÊNCIO DE SOUZA">CEMEI REGINO INOCÊNCIO DE SOUZA</option>
+      <option value="CEMEI RETIRO">CEMEI RETIRO</option>
+      <option value="CEMEI SAGRADO CORAÇÃO DE JESUS">CEMEI SAGRADO CORAÇÃO DE JESUS</option>
+      <option value="CEMEI SÃO JUDAS TADEU">CEMEI SÃO JUDAS TADEU</option>
+      <option value="CEMEI SAPUCAIAS">CEMEI SAPUCAIAS</option>
+      <option value="CEMEI VALE DAS ORQUÍDEAS">CEMEI VALE DAS ORQUÍDEAS</option>
+      <option value="CEMEI VEREADOR AILTON DINIZ">CEMEI VEREADOR AILTON DINIZ</option>
+      <option value="CEMEI VEREADOR JOÃO EVANGELISTA FERNANDES">CEMEI VEREADOR JOÃO EVANGELISTA FERNANDES</option>
+      <option value="CEMEI VILA DA PAZ VEREADOR AGRIPINO FERREIRA DIAS">CEMEI VILA DA PAZ VEREADOR AGRIPINO FERREIRA DIAS</option>
+      <option value="CEMEI VILA ESPERANÇA NOSSO LAR">CEMEI VILA ESPERANÇA NOSSO LAR</option>
+      <option value="CEMEI VILA SÃO PAULO">CEMEI VILA SÃO PAULO</option>
+      <option value="EDUCARTE ESTAÇÃO DO SABER">EDUCARTE ESTAÇÃO DO SABER</option>
+      <option value="EDUCARTE INDUSTRIAL">EDUCARTE INDUSTRIAL</option>
+      <option value="EDUCARTE LUCAS BRAGA">EDUCARTE LUCAS BRAGA</option>
+      <option value="EM ALBERTINA ALVES DO NASCIMENTO">EM ALBERTINA ALVES DO NASCIMENTO</option>
+      <option value="EM ÁPIO CARDOSO">EM ÁPIO CARDOSO</option>
+      <option value="EM CANDIDA ROSA DO ESPÍRITO SANTO">EM CANDIDA ROSA DO ESPÍRITO SANTO</option>
+      <option value="EM CARLOS DRUMMOND DE ANDRADE">EM CARLOS DRUMMOND DE ANDRADE</option>
+      <option value="EM CORONEL ANTÔNIO AUGUSTO DINIZ COSTA">EM CORONEL ANTÔNIO AUGUSTO DINIZ COSTA</option>
+      <option value="EM CORONEL JOAQUIM ANTÔNIO DA ROCHA">EM CORONEL JOAQUIM ANTÔNIO DA ROCHA</option>
+      <option value="EM DEPUTADO JORGE FERRAZ">EM DEPUTADO JORGE FERRAZ</option>
+      <option value="EM DOMINGOS DINIZ MOREIRA">EM DOMINGOS DINIZ MOREIRA</option>
+      <option value="EM DOMINGOS JOSÉ DINIZ COSTA BELÉM">EM DOMINGOS JOSÉ DINIZ COSTA BELÉM</option>
+      <option value="EM DONA BABITA CAMARGOS">EM DONA BABITA CAMARGOS</option>
+      <option value="EM DONA CORDELINA SILVEIRA MATTOS">EM DONA CORDELINA SILVEIRA MATTOS</option>
+      <option value="EM DONA GABRIELA LEITE ARAÚJO">EM DONA GABRIELA LEITE ARAÚJO</option>
+      <option value="EM DORA DE MATTOS">EM DORA DE MATTOS</option>
+      <option value="EM DOUTOR SABINO BARROSO">EM DOUTOR SABINO BARROSO</option>
+      <option value="EM EDUARDA PEREIRA DE OLIVEIRA">EM EDUARDA PEREIRA DE OLIVEIRA</option>
+      <option value="EM ELI HORTA COSTA">EM ELI HORTA COSTA</option>
+      <option value="EM ESTUDANTE LEONARDO SADRA">EM ESTUDANTE LEONARDO SADRA</option>
+      <option value="EM FRANCISCO BORGES DA FONSECA">EM FRANCISCO BORGES DA FONSECA</option>
+      <option value="EM FRANCISCO SALES DA SILVA DINIZ">EM FRANCISCO SALES DA SILVA DINIZ</option>
+      <option value="EM GIOVANINI CHIODI">EM GIOVANINI CHIODI</option>
+      <option value="EM GLÓRIA MARQUES DINIZ">EM GLÓRIA MARQUES DINIZ</option>
+      <option value="EM HEITOR VILLA-LOBOS">EM HEITOR VILLA-LOBOS</option>
+      <option value="EM HILDA NUNES DOS SANTOS">EM HILDA NUNES DOS SANTOS</option>
+      <option value="EM ISABEL NASCIMENTO DE MATTOS">EM ISABEL NASCIMENTO DE MATTOS</option>
+      <option value="EM IVAN DINIZ MACEDO">EM IVAN DINIZ MACEDO</option>
+      <option value="EM JENNY DE ANDRADE FARIA">EM JENNY DE ANDRADE FARIA</option>
+      <option value="EM JOAQUIM TEIXEIRA CAMARGOS">EM JOAQUIM TEIXEIRA CAMARGOS</option>
+      <option value="EM JOSÉ LUCAS FILHO">EM JOSÉ LUCAS FILHO</option>
+      <option value="EM JOSÉ OVÍDIO GUERRA">EM JOSÉ OVÍDIO GUERRA</option>
+      <option value="EM JOSÉ SILVINO DINIZ">EM JOSÉ SILVINO DINIZ</option>
+      <option value="EM JOSEFINA DE SOUZA LIMA">EM JOSEFINA DE SOUZA LIMA</option>
+      <option value="EM MACHADO DE ASSIS">EM MACHADO DE ASSIS</option>
+      <option value="EM MARIA DO CARMO ORECHIO">EM MARIA DO CARMO ORECHIO</option>
+      <option value="EM MARIA SILVA LUCAS">EM MARIA SILVA LUCAS</option>
+      <option value="EM NEWTON AMARAL FRANCO">EM NEWTON AMARAL FRANCO</option>
+      <option value="EM NOSSA SENHORA APARECIDA">EM NOSSA SENHORA APARECIDA</option>
+      <option value="EM OTACIR NUNES DOS SANTOS">EM OTACIR NUNES DOS SANTOS</option>
+      <option value="EM PADRE JOAQUIM DE SOUZA SILVA">EM PADRE JOAQUIM DE SOUZA SILVA</option>
+      <option value="EM PAULO CÉZAR CUNHA">EM PAULO CÉZAR CUNHA</option>
+      <option value="EM PEDRO DE ALCÂNTARA JÚNIOR">EM PEDRO DE ALCÂNTARA JÚNIOR</option>
+      <option value="EM PREFEITO LUIZ DA CUNHA">EM PREFEITO LUIZ DA CUNHA</option>
+      <option value="EM PREFEITO SEBASTIÃO CAMARGOS">EM PREFEITO SEBASTIÃO CAMARGOS</option>
+      <option value="EM PROFESSOR DOMINGOS DINIZ">EM PROFESSOR DOMINGOS DINIZ</option>
+      <option value="EM PROFESSOR GERALDO BASÍLIO RAMOS">EM PROFESSOR GERALDO BASÍLIO RAMOS</option>
+      <option value="EM PROFESSOR HILTON ROCHA">EM PROFESSOR HILTON ROCHA</option>
+      <option value="EM PROFESSOR RICARDO BRAZ GOMES BARRETO">EM PROFESSOR RICARDO BRAZ GOMES BARRETO</option>
+      <option value="EM PROFESSOR WANCLEBER PACHECO">EM PROFESSOR WANCLEBER PACHECO</option>
+      <option value="EM PROFESSORA ANA GUEDES VIEIRA">EM PROFESSORA ANA GUEDES VIEIRA</option>
+      <option value="EM PROFESSORA JÚLIA KUBITSCHEK DE OLIVEIRA">EM PROFESSORA JÚLIA KUBITSCHEK DE OLIVEIRA</option>
+      <option value="EM PROFESSORA LÍGIA MAGALHÃES">EM PROFESSORA LÍGIA MAGALHÃES</option>
+      <option value="EM PROFESSORA MARIA DE MATOS SILVEIRA">EM PROFESSORA MARIA DE MATOS SILVEIRA</option>
+      <option value="EM PROFESSORA MARIA MARTINS “MARIINHA”">EM PROFESSORA MARIA MARTINS “MARIINHA”</option>
+      <option value="EM PROFESSORA MARIA OLINTHA">EM PROFESSORA MARIA OLINTHA</option>
+      <option value="EM RANDOLFO JOSÉ DA ROCHA">EM RANDOLFO JOSÉ DA ROCHA</option>
+      <option value="EM RENÉ CHATEAUBRIAND DOMINGUES">EM RENÉ CHATEAUBRIAND DOMINGUES</option>
+      <option value="EM RITA CARMELINDA ROCHA">EM RITA CARMELINDA ROCHA</option>
+      <option value="EM SANDRA ROCHA">EM SANDRA ROCHA</option>
+      <option value="EM SENADOR JOSÉ ALENCAR">EM SENADOR JOSÉ ALENCAR</option>
+      <option value="EM SÓCRATES MARIANI BITTENCOURT">EM SÓCRATES MARIANI BITTENCOURT</option>
+      <option value="EM SÔNIA BRAGA DA CRUZ RIBEIRO SILVA">EM SÔNIA BRAGA DA CRUZ RIBEIRO SILVA</option>
+      <option value="EM VASCO PINTO DA FONSECA">EM VASCO PINTO DA FONSECA</option>
+      <option value="EM VEREADOR BENEDITO BATISTA">EM VEREADOR BENEDITO BATISTA</option>
+      <option value="EM VEREADOR JOSÉ FERREIRA DE AGUIAR">EM VEREADOR JOSÉ FERREIRA DE AGUIAR</option>
+      <option value="EM VIRGÍLIO DE MELO FRANCO">EM VIRGÍLIO DE MELO FRANCO</option>
+      <option value="EM WALTER FAUSTO DO AMARAL">EM WALTER FAUSTO DO AMARAL</option>
+      <option value="EM WALTER LOPES">EM WALTER LOPES</option>
+      <option value="CEI ARCA DA ALIANÇA - INSTITUTO DE DESENVOLVIMENTO SOCIAL ARCA DA ALIANÇA">CEI ARCA DA ALIANÇA - INSTITUTO DE DESENVOLVIMENTO SOCIAL ARCA DA ALIANÇA</option>
+      <option value="CEI ASSOCIAÇÃO CENTRO EDUCACIONAL INFANTIL LAR AMIGO">CEI ASSOCIAÇÃO CENTRO EDUCACIONAL INFANTIL LAR AMIGO</option>
+      <option value="CEI BEM-TE-VI - CRECHE ESCOLAR INFANTIL BEM-TE-VI">CEI BEM-TE-VI - CRECHE ESCOLAR INFANTIL BEM-TE-VI</option>
+      <option value="CEI BUGANVILE">CEI BUGANVILE</option>
+      <option value="CEI DISNEYLÂNDIA - ASSOCIAÇÃO EVANGÉLICA BENEFICENTE EDUCAC. DA CIDADE DE CONTAGEM">CEI DISNEYLÂNDIA - ASSOCIAÇÃO EVANGÉLICA BENEFICENTE EDUCAC. DA CIDADE DE CONTAGEM</option>
+      <option value="CEI DONA BELINHA - ASSOCIAÇÃO DONA MARILENE PINTO DE MATTOS">CEI DONA BELINHA - ASSOCIAÇÃO DONA MARILENE PINTO DE MATTOS</option>
+      <option value="CEI IPÊ AMARELO - CASA DE APOIO A CRIANÇA CARENTE DE CONTAGEM">CEI IPÊ AMARELO - CASA DE APOIO A CRIANÇA CARENTE DE CONTAGEM</option>
+      <option value="CEI IRMÃ ELVIRA - OBRA EDUCACIONAL IRMÃ ELVIRA">CEI IRMÃ ELVIRA - OBRA EDUCACIONAL IRMÃ ELVIRA</option>
+      <option value="CEI IRMÃO JOSÉ GROSSO - FRATERNIDADE ESPIRITA IRMÃO GLACUS">CEI IRMÃO JOSÉ GROSSO - FRATERNIDADE ESPIRITA IRMÃO GLACUS</option>
+      <option value="CEI JARDIM DAS OLIVEIRAS - ASSOCIAÇÃO DE ASSISTÊNCIA SOCIAL JARDIM DAS OLIVEIRAS - ANJO">CEI JARDIM DAS OLIVEIRAS - ASSOCIAÇÃO DE ASSISTÊNCIA SOCIAL JARDIM DAS OLIVEIRAS - ANJO</option>
+      <option value="CEI LAGO AZUL - CRECHE COMUNITÁRIA LAGO AZUL">CEI LAGO AZUL - CRECHE COMUNITÁRIA LAGO AZUL</option>
+      <option value="CEI MARIA DE LOURDES GONÇALVES - CENTRO DE EDUCAÇÃO INFANTIL MARIA DE LOURDES GONÇALVES">CEI MARIA DE LOURDES GONÇALVES - CENTRO DE EDUCAÇÃO INFANTIL MARIA DE LOURDES GONÇALVES</option>
+      <option value="CEI NOVO ELDORADO - ASSOCIACAO DE ASS. SOCIAL NOVO ELDORADO- AASNEL">CEI NOVO ELDORADO - ASSOCIACAO DE ASS. SOCIAL NOVO ELDORADO- AASNEL</option>
+      <option value="CEI PARAÍSO INFANTIL - CRECHE COMUNITÁRIA PARAÍSO INFANTIL">CEI PARAÍSO INFANTIL - CRECHE COMUNITÁRIA PARAÍSO INFANTIL</option>
+      <option value="CEI PATOTINHA - ASSOCIAÇÃO PROTETORA ORGANIZADA INFANTIL DO ÁGUA BRANCA">CEI PATOTINHA - ASSOCIAÇÃO PROTETORA ORGANIZADA INFANTIL DO ÁGUA BRANCA</option>
+      <option value="CEI PEQUENO PRINCIPE - CENTRO SOCIAL E EDUCACIONAL PEQUENO PRÍNCIPE">CEI PEQUENO PRINCIPE - CENTRO SOCIAL E EDUCACIONAL PEQUENO PRÍNCIPE</option>
+      <option value="CEI PROFA NAIR UBALDO GIRUNDI - ASSOCIAÇÃO BENEFICENTE SERVOS DE JESUS">CEI PROFA NAIR UBALDO GIRUNDI - ASSOCIAÇÃO BENEFICENTE SERVOS DE JESUS</option>
+      <option value="CEI RAIOS DE SOL - ASSOCIAÇÃO COMUNITÁRIA FORÇA UNIDA DO BAIRRO ESTALEIRO">CEI RAIOS DE SOL - ASSOCIAÇÃO COMUNITÁRIA FORÇA UNIDA DO BAIRRO ESTALEIRO</option>
+      <option value="CEI RECANTO ALEGRE - ASS. DOS AMIGOS VILAS ESTRELA DALVA, SÃO MATEUS E ADJACÊNCIAS">CEI RECANTO ALEGRE - ASS. DOS AMIGOS VILAS ESTRELA DALVA, SÃO MATEUS E ADJACÊNCIAS</option>
+      <option value="CEI SANTA FILOMENA - FUNDAÇÃO SANTA FILOMENA">CEI SANTA FILOMENA - FUNDAÇÃO SANTA FILOMENA</option>
+      <option value="CEI VOVÓ NALY - ASSOCIAÇÃO DOS MORADORES DA VILA ESTRELA DALVA E VILA SÃO MATEUS">CEI VOVÓ NALY - ASSOCIAÇÃO DOS MORADORES DA VILA ESTRELA DALVA E VILA SÃO MATEUS</option>
+      <option value="COLÉGIO BATISTA MINEIRO - CASA DE APOIO A CRIANÇA CARENTE DE CONTAGEM - LAR CRIANÇA VIDA">COLÉGIO BATISTA MINEIRO - CASA DE APOIO A CRIANÇA CARENTE DE CONTAGEM - LAR CRIANÇA VIDA</option>
+      <option value="CRECHE COMUNITÁRIA SÃO DOMINGOS SÁVIO - INSTITUTO SÃO DOMINGOS SÁVIO">CRECHE COMUNITÁRIA SÃO DOMINGOS SÁVIO - INSTITUTO SÃO DOMINGOS SÁVIO</option>
+      <option value="CRECHE LÍRIO DO VALE - SOCIEDADE EVANGÉLICA DE AMPARO AO MENOR - SEAM">CRECHE LÍRIO DO VALE - SOCIEDADE EVANGÉLICA DE AMPARO AO MENOR - SEAM</option>
+      <option value="INSTITUTO NOSSA SENHORA DE NAZARÉ - ASSOCIAÇÃO DE ASSISTÊNCIA SOCIAL NOSSA SENHORA DE NAZARÉ">INSTITUTO NOSSA SENHORA DE NAZARÉ - ASSOCIAÇÃO DE ASSISTÊNCIA SOCIAL NOSSA SENHORA DE NAZARÉ</option>
+      <option value="INSTITUTO SER FELIZ">INSTITUTO SER FELIZ</option>
+    </select>
+
+    <button type="submit" id="btnEnviar">Confirmar Entrada</button>
+  </form>
+
+  <div id="status"></div>
+</div>
+
+<!-- Caixa de Alerta Sobreposta (Modal) -->
+<div id="modalAlerta" class="modal-overlay">
+  <div class="modal-box">
+    <div id="modalIcone" class="modal-icone"></div>
+    <h3 id="modalTitulo" class="modal-titulo"></h3>
+    <p id="modalMensagem" class="modal-mensagem"></p>
+    <button type="button" id="modalBtn" class="modal-btn" onclick="fecharModal()">OK, Entendi</button>
+  </div>
+</div>
+
+<script>
+  // ⚠️ COLE AQUI A URL /exec DA SUA IMPLANTAÇÃO DO APPS SCRIPT:
+  const URL_API = "https://script.google.com/macros/s/AKfycbyrPjDL9k-jvcyRdbUFVsP9C9_PZuZZ-lMwE4jXYo-oF4fUKt8OL6s7O-upuqIsaMzBnA/exec";
+
+  function mostrarAlerta(tipo, titulo, mensagem) {
+    const modal = document.getElementById('modalAlerta');
+    const icone = document.getElementById('modalIcone');
+    const tituloEl = document.getElementById('modalTitulo');
+    const msgEl = document.getElementById('modalMensagem');
+    const btn = document.getElementById('modalBtn');
+
+    if (tipo === 'sucesso') {
+      icone.innerText = '✅';
+      tituloEl.className = 'modal-titulo sucesso-cor';
+      btn.className = 'modal-btn sucesso-btn';
+    } else {
+      icone.innerText = '⚠️';
+      tituloEl.className = 'modal-titulo erro-cor';
+      btn.className = 'modal-btn erro-btn';
+    }
+
+    tituloEl.innerText = titulo;
+    msgEl.innerText = mensagem;
+    modal.style.display = 'flex';
+  }
+
+  function fecharModal() {
+    document.getElementById('modalAlerta').style.display = 'none';
+  }
+
+  function enviarFormulario(e) {
+    e.preventDefault();
+    const btn = document.getElementById('btnEnviar');
+    const status = document.getElementById('status');
+
+    const nome = document.getElementById('nome').value.trim();
+    const documento = document.getElementById('documento').value.trim();
+    const cargo = document.getElementById('cargo').value;
+    const unidade = document.getElementById('unidade').value;
+
+    if (!nome || !documento || !cargo || !unidade) {
+      mostrarAlerta('erro', 'Campos Obrigatórios', 'Por favor, preencha todos os campos obrigatórios antes de continuar.');
+      return;
+    }
+
+    if (!/^\d
