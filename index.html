@@ -255,7 +255,7 @@
       <option value="INSTITUTO SER FELIZ">INSTITUTO SER FELIZ</option>
     </select>
 
-    <button type="submit" id="btnEnviar">Confirmar Entrada</button>
+<button type="submit" id="btnEnviar">Confirmar Entrada</button>
   </form>
 
   <div id="status"></div>
@@ -272,7 +272,6 @@
 </div>
 
 <script>
-  // ⚠️ COLE AQUI A URL /exec DA SUA IMPLANTAÇÃO DO APPS SCRIPT:
   const URL_API = "https://script.google.com/macros/s/AKfycbyrPjDL9k-jvcyRdbUFVsP9C9_PZuZZ-lMwE4jXYo-oF4fUKt8OL6s7O-upuqIsaMzBnA/exec";
 
   function mostrarAlerta(tipo, titulo, mensagem) {
@@ -316,4 +315,65 @@
       return;
     }
 
-    if (!/^\d
+    if (documento.length !== 11) {
+      mostrarAlerta('erro', 'CPF Inválido', 'Digite exatamente os 11 números do seu CPF (sem pontos ou traços).');
+      return;
+    }
+    
+    btn.disabled = true;
+    status.innerText = 'Obtendo localização GPS... Permita no navegador.';
+
+    if (!navigator.geolocation) {
+      status.innerText = '';
+      mostrarAlerta('erro', 'Navegador Incompatível', 'Seu navegador não suporta geolocalização.');
+      btn.disabled = false;
+      return;
+    }
+
+    navigator.geolocation.getCurrentPosition(
+      function(posicao) {
+        status.innerText = 'Validando dados e salvando check-in...';
+        
+        const dados = {
+          nome: nome,
+          documento: documento,
+          cargo: cargo,
+          unidade: unidade,
+          latitude: posicao.coords.latitude,
+          longitude: posicao.coords.longitude
+        };
+
+        fetch(URL_API, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(dados)
+        })
+        .then(function(response) { return response.json(); })
+        .then(function(resposta) {
+          status.innerText = '';
+          if (resposta.sucesso) {
+            mostrarAlerta('sucesso', 'Check-in Confirmado!', resposta.mensagem);
+            document.getElementById('formEvento').reset();
+          } else {
+            mostrarAlerta('erro', 'Check-in Não Realizado', resposta.mensagem);
+          }
+          btn.disabled = false;
+        })
+        .catch(function(erro) {
+          status.innerText = '';
+          mostrarAlerta('erro', 'Erro de Conexão', 'Não foi possível conectar ao servidor. Verifique sua internet e tente novamente.');
+          btn.disabled = false;
+        });
+      },
+      function(erro) {
+        status.innerText = '';
+        mostrarAlerta('erro', 'Localização Obrigatória', 'Localização negada ou indisponível. Ative o GPS do aparelho e clique em "Permitir" no navegador para concluir.');
+        btn.disabled = false;
+      },
+      { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 }
+    );
+  }
+</script>
+
+</body>
+</html>
